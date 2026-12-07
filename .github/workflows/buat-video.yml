@@ -1,0 +1,193 @@
+name: Buat Video dari Foto
+
+# Alat otomatis: unggah foto ke folder photos/ dan GitHub mengubahnya
+# menjadi video bergerak (720x1280, 9:16) dengan musik dangdut koplo.
+# Gerakan dibuat dengan efek zoom/goyang ffmpeg — BUKAN video AI.
+
+on:
+  workflow_dispatch:
+    inputs:
+      foto:
+        description: "Nama file foto di folder photos/ (contoh: foto1.jpg)"
+        required: true
+        type: string
+      durasi:
+        description: "Durasi video (detik, 5-30)"
+        required: false
+        default: "10"
+        type: string
+  push:
+    paths:
+      - "photos/**"
+
+permissions:
+  contents: write
+
+jobs:
+  buat-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pasang ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Tentukan foto dan durasi
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_FOTO: ${{ inputs.foto }}
+          INPUT_DURASI: ${{ inputs.durasi }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PYEOF'
+          import os, subprocess
+
+          def tulis_env(kunci, nilai):
+              with open(os.environ["GITHUB_ENV"], "a") as f:
+                  f.write(f"{kunci}={nilai}\n")
+
+          # Durasi: dari input manual, atau 10 detik untuk foto yang diunggah.
+          try:
+              durasi = int(os.environ.get("INPUT_DURASI") or "10")
+          except ValueError:
+              durasi = 10
+          durasi = max(5, min(30, durasi))
+          tulis_env("DURASI", str(durasi))
+
+          foto_list = []
+          if os.environ.get("EVENT_NAME") == "workflow_dispatch":
+              nama = (os.environ.get("INPUT_FOTO") or "").strip()
+              jalur = os.path.join("photos", nama)
+              if not nama or not os.path.isfile(jalur):
+                  raise SystemExit(f"Foto tidak ditemukan: {jalur}")
+              foto_list = [jalur]
+          else:
+              before = os.environ.get("BEFORE_SHA") or ""
+              head = os.environ.get("HEAD_SHA") or ""
+              berubah = []
+              if before and before.strip("0"):
+                  hasil = subprocess.run(
+                      ["git", "diff", "--name-only", before, head],
+                      capture_output=True, text=True)
+                  berubah = hasil.stdout.splitlines()
+              gambar = [p for p in berubah
+                        if p.startswith("photos/")
+                        and p.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))]
+              if not gambar:
+                  # Tidak ada daftar perubahan (mis. push pertama):
+                  # proses semua foto yang belum punya video.
+                  for nama in sorted(os.listdir("photos")):
+                      jalur = os.path.join("photos", nama)
+                      if not os.path.isfile(jalur):
+                          continue
+                      if not nama.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+                          continue
+                      dasar = os.path.splitext(nama)[0]
+                      if not os.path.isfile(os.path.join("videos", dasar + ".mp4")):
+                          gambar.append(jalur)
+              foto_list = gambar
+
+          with open("foto-diproses.txt", "w") as f:
+              for jalur in foto_list:
+                  f.write(jalur + "\n")
+          print(f"Durasi: {durasi} detik, foto diproses: {foto_list}")
+          PYEOF
+
+      - name: Unduh musik (kalau gagal, video tetap dibuat tanpa suara)
+        run: |
+          if curl -fsSL --max-time 60 -o musik.mp3 "https://cdn.pixabay.com/download/audio/2024/02/06/audio_47aabddbeb.mp3?filename=u_x6tn1yd2uc-dangdut-koplo-music-instrumental-189924.mp3" && [ -s musik.mp3 ]; then
+            echo "PUNYA_MUSIK=true" >> "$GITHUB_ENV"
+            echo "Musik berhasil diunduh."
+          else
+            echo "PUNYA_MUSIK=false" >> "$GITHUB_ENV"
+            echo "Musik gagal diunduh, video dibuat tanpa suara."
+          fi
+
+      - name: Render video dari foto
+        run: |
+          DURASI="$DURASI"
+          FRAMES=$((DURASI * 30))
+          ZOOM_PERIODE=$((FRAMES / 2))
+          mkdir -p videos
+          : > video-baru.txt
+          while IFS= read -r FOTO; do
+            [ -z "$FOTO" ] && continue
+            NAMA=$(basename "$FOTO")
+            DASAR="${NAMA%.*}"
+            DASAR=$(echo "$DASAR" | tr '[:upper:]' '[:lower:]' | tr ' ' '-' | tr -cd 'a-z0-9._-')
+            [ -z "$DASAR" ] && continue
+            OUT="videos/${DASAR}.mp4"
+            ffmpeg -y -v error -i "$FOTO" -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2,zoompan=z='1.09+0.05*sin(2*PI*on/$ZOOM_PERIODE)':x='iw/2-(iw/zoom/2)+10*sin(on/18)':y='ih/2-(ih/zoom/2)+8*cos(on/22)':d=$FRAMES:s=720x1280:fps=30" -t "$DURASI" -c:v libx264 -pix_fmt yuv420p -movflags +faststart video-diam.mp4
+            if [ "$PUNYA_MUSIK" = "true" ]; then
+              ffmpeg -y -v error -i video-diam.mp4 -i musik.mp3 -map 0:v -map 1:a -t "$DURASI" -af "afade=t=in:st=0:d=1,afade=t=out:st=$((DURASI-1)):d=1" -c:v copy -c:a aac -b:a 128k -movflags +faststart "$OUT"
+            else
+              cp video-diam.mp4 "$OUT"
+            fi
+            echo "$OUT" >> video-baru.txt
+            echo "Jadi: $OUT"
+          done < foto-diproses.txt
+          rm -f video-diam.mp4 musik.mp3
+
+      - name: Masukkan video baru ke galeri halaman
+        run: |
+          python3 - <<'PYEOF'
+          import os
+
+          def judul(nama_file):
+              dasar = os.path.splitext(os.path.basename(nama_file))[0]
+              dasar = dasar.replace("-", " ").replace("_", " ")
+              return dasar.strip().title() or "Video"
+
+          if not os.path.isfile("video-baru.txt"):
+              raise SystemExit("video-baru.txt tidak ada — tidak ada video yang dibuat.")
+          with open("video-baru.txt") as f:
+              baru = [b.strip() for b in f if b.strip()]
+          if not baru:
+              print("Tidak ada video baru.")
+              raise SystemExit(0)
+
+          with open("index.html", encoding="utf-8") as f:
+              html = f.read()
+
+          blok_baru = []
+          for jalur in baru:
+              if jalur in html:
+                  print(f"Sudah ada di halaman: {jalur}")
+                  continue
+              blok_baru.append(
+                  f'  <h2>Video: {judul(jalur)}</h2>\n'
+                  f'  <video class="vid" src="{jalur}" controls preload="metadata" playsinline></video>\n')
+
+          if not blok_baru:
+              print("Semua video sudah ada di halaman.")
+              raise SystemExit(0)
+
+          sisipan = "".join(blok_baru)
+          penanda = '<p class="note">'
+          if penanda in html:
+              html = html.replace(penanda, sisipan + penanda, 1)
+          elif "</body>" in html:
+              html = html.replace("</body>", sisipan + "</body>", 1)
+          else:
+              html = html + sisipan
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+          print(f"Ditambahkan {len(blok_baru)} video ke halaman.")
+          PYEOF
+
+      - name: Simpan video dan halaman ke repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add videos/ index.html
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan untuk di-commit."
+          else
+            git commit -m "Video otomatis dari foto"
+            git push
+          fi
