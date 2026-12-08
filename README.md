@@ -20,3 +20,14 @@ muncul di folder `videos/` dan di halaman ini. Caranya ada di
 `.github/workflows/buat-video.yml`.
 
 Gerakan video hasil alat ini efek zoom dan goyang dari foto — bukan video AI.
+
+## Video AI (Grok)
+
+Unggah foto ke folder `photos-ai/` dan GitHub memanggil API Grok Imagine
+(xAI) untuk mengubahnya menjadi video AI 9:16 — gerakannya dibuat AI dari
+foto + prompt, bukan efek. Caranya ada di
+[`CARA-PAKAI-AI.md`](CARA-PAKAI-AI.md). Alurnya diatur di
+`.github/workflows/buat-video-ai.yml`.
+
+Butuh Secret repo `XAI_API_KEY` (kunci API xAI, berbayar — sekitar $0,07
+per detik video 720p, jadi video 8 detik sekitar $0,56).
