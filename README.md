@@ -31,3 +31,17 @@ foto + prompt, bukan efek. Caranya ada di
 
 Butuh Secret repo `XAI_API_KEY` (kunci API xAI, berbayar — sekitar $0,07
 per detik video 720p, jadi video 8 detik sekitar $0,56).
+
+## Video AI (Gemini Omni)
+
+Unggah foto ke folder `photos-omni/` dan GitHub memanggil API Gemini Omni
+Flash (`gemini-omni-1.2-flash`) untuk mengubahnya menjadi video AI 9:16
+dengan motion control — pilih gerakan (goyang dangdut, joget TikTok,
+santai, berlari, berjalan, melambai), bagian tubuh, arah, dan kecepatan.
+Caranya ada di [`CARA-PAKAI-OMNI.md`](CARA-PAKAI-OMNI.md). Alurnya diatur
+di `.github/workflows/buat-video-omni.yml`.
+
+Ini pengganti Veo 3: Veo 3.1 Preview di Gemini API dimatikan Google pada
+22 Oktober 2026. Butuh Secret repo `GEMINI_API_KEY` (kunci API Gemini,
+tier berbayar — sekitar $0,07 per detik video 720p, jadi video 8 detik
+sekitar $0,56).
