@@ -2,7 +2,8 @@ name: Buat Video dari Foto
 
 # Alat otomatis: unggah foto ke folder photos/ dan GitHub mengubahnya
 # menjadi video bergerak (720x1280, 9:16) dengan musik dangdut koplo.
-# Gerakan dibuat dengan efek zoom/goyang ffmpeg — BUKAN video AI.
+# Gerakan dibuat dengan efek goyang ffmpeg (kiri-kanan + naik-turun pelan)
+# — BUKAN video AI. Gerakan "Goyang" dipilih Bos Tamrin 2026-12-08.
 
 on:
   workflow_dispatch:
@@ -111,7 +112,6 @@ jobs:
         run: |
           DURASI="$DURASI"
           FRAMES=$((DURASI * 30))
-          ZOOM_PERIODE=$((FRAMES / 2))
           mkdir -p videos
           : > video-baru.txt
           while IFS= read -r FOTO; do
@@ -121,7 +121,11 @@ jobs:
             DASAR=$(echo "$DASAR" | tr '[:upper:]' '[:lower:]' | tr ' ' '-' | tr -cd 'a-z0-9._-')
             [ -z "$DASAR" ] && continue
             OUT="videos/${DASAR}.mp4"
-            ffmpeg -y -v error -i "$FOTO" -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2,zoompan=z='1.09+0.05*sin(2*PI*on/$ZOOM_PERIODE)':x='iw/2-(iw/zoom/2)+10*sin(on/18)':y='ih/2-(ih/zoom/2)+8*cos(on/22)':d=$FRAMES:s=720x1280:fps=30" -t "$DURASI" -c:v libx264 -pix_fmt yuv420p -movflags +faststart video-diam.mp4
+            # Gerakan GOYANG (dipilih Bos Tamrin 2026-12-08): foto bergoyang
+            # kiri-kanan mengikuti irama (periode 3 detik) sambil naik-turun
+            # pelan (periode 2 detik), zoom hampir tetap supaya goyangnya
+            # yang dominan. Bukan zoom masuk seperti versi lama.
+            ffmpeg -y -v error -i "$FOTO" -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2,zoompan=z='1.12+0.02*sin(2*PI*on/150)':x='iw/2-(iw/zoom/2)+26*sin(2*PI*on/90)':y='ih/2-(ih/zoom/2)+12*sin(2*PI*on/60)':d=$FRAMES:s=720x1280:fps=30" -t "$DURASI" -c:v libx264 -pix_fmt yuv420p -movflags +faststart video-diam.mp4
             if [ "$PUNYA_MUSIK" = "true" ]; then
               ffmpeg -y -v error -i video-diam.mp4 -i musik.mp3 -map 0:v -map 1:a -t "$DURASI" -af "afade=t=in:st=0:d=1,afade=t=out:st=$((DURASI-1)):d=1" -c:v copy -c:a aac -b:a 128k -movflags +faststart "$OUT"
             else
