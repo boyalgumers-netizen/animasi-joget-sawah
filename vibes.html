@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pembuat Prompt Vibes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(160deg, #fdf4ff, #e0e7ff);
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+    color: #1f2937;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 26px; text-align: center; margin: 10px 0 4px; }
+  .sub { text-align: center; color: #6b7280; font-size: 14px; margin-bottom: 20px; }
+  .card {
+    background: #fff; border-radius: 16px; padding: 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.08); margin-bottom: 16px;
+  }
+  label { display: block; font-weight: 600; font-size: 15px; margin: 16px 0 8px; }
+  label:first-child { margin-top: 0; }
+  input, textarea {
+    width: 100%; font-size: 17px; padding: 11px 13px;
+    border: 2px solid #e5e7eb; border-radius: 12px; outline: none;
+    font-family: inherit;
+  }
+  input:focus, textarea:focus { border-color: #d946ef; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    border: 2px solid #f5d0fe; background: #fdf4ff; color: #86198f;
+    font-size: 15px; font-weight: 600; padding: 8px 14px;
+    border-radius: 999px; cursor: pointer;
+  }
+  .chip.active { background: #d946ef; border-color: #d946ef; color: #fff; }
+  .sembunyi { display: none; }
+  .prompt-box {
+    background: #1f2937; color: #f3f4f6; border-radius: 12px;
+    padding: 14px; font-size: 15px; line-height: 1.55;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  button.salin {
+    width: 100%; font-size: 17px; font-weight: 700; padding: 14px;
+    border: none; border-radius: 12px; background: #d946ef; color: #fff;
+    cursor: pointer; margin-top: 10px;
+  }
+  button.salin:active { background: #c026d3; }
+  button.salin.kedua { background: #374151; }
+  .catatan { text-align: center; color: #9ca3af; font-size: 13px; margin-top: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>✨ Pembuat Prompt Vibes</h1>
+  <p class="sub">Pilih gaya, salin prompt, tempel di aplikasi Meta AI bagian Vibes</p>
+
+  <div class="card">
+    <label>1. Jenis video</label>
+    <div class="chips" id="jenis">
+      <button type="button" class="chip active" data-v="joget">🕺 Joget</button>
+      <button type="button" class="chip" data-v="iklan">🛍️ Iklan produk</button>
+      <button type="button" class="chip" data-v="alam">🌿 Pemandangan alam</button>
+      <button type="button" class="chip" data-v="lucu">😂 Lucu</button>
+    </div>
+
+    <div id="bagianJoget">
+      <label>2. Siapa yang joget?</label>
+      <div class="chips" id="siapa">
+        <button type="button" class="chip active" data-v="pria">Pria muda</button>
+        <button type="button" class="chip" data-v="wanita">Wanita cantik</button>
+        <button type="button" class="chip" data-v="nenek">Nenek lincah</button>
+        <button type="button" class="chip" data-v="anak">Anak kecil</button>
+      </div>
+      <label>3. Gerakan</label>
+      <div class="chips" id="gerakan">
+        <button type="button" class="chip active" data-v="tiktok">Joget TikTok</button>
+        <button type="button" class="chip" data-v="dangdut">Goyang dangdut</button>
+        <button type="button" class="chip" data-v="melayu">Joget Melayu</button>
+      </div>
+      <label>4. Latar tempat</label>
+      <div class="chips" id="latar">
+        <button type="button" class="chip active" data-v="sawah">Sawah hijau</button>
+        <button type="button" class="chip" data-v="gubuk">Gubuk tengah hutan</button>
+        <button type="button" class="chip" data-v="amazon">Sungai Amazon</button>
+        <button type="button" class="chip" data-v="pasar">Pasar tradisional</button>
+        <button type="button" class="chip" data-v="panggung">Panggung konser</button>
+      </div>
+    </div>
+
+    <div id="bagianIklan" class="sembunyi">
+      <label>2. Nama produk</label>
+      <input id="produk" type="text" placeholder="Contoh: gamis syari premium">
+      <label>3. Keunggulan produk</label>
+      <textarea id="keunggulan" rows="2" placeholder="Contoh: bahan adem, jahitan rapi, bonus hijab"></textarea>
+    </div>
+
+    <div id="bagianAlam" class="sembunyi">
+      <label>2. Pemandangan</label>
+      <div class="chips" id="pemandangan">
+        <button type="button" class="chip active" data-v="sawahPagi">Sawah pagi berkabut</button>
+        <button type="button" class="chip" data-v="airTerjun">Air terjun</button>
+        <button type="button" class="chip" data-v="sungaiHutan">Sungai tengah hutan</button>
+        <button type="button" class="chip" data-v="matahari">Matahari terbenam di pantai</button>
+      </div>
+    </div>
+
+    <div id="bagianLucu" class="sembunyi">
+      <label>2. Adegan lucu</label>
+      <div class="chips" id="adegan">
+        <button type="button" class="chip active" data-v="kucing">Kucing joget</button>
+        <button type="button" class="chip" data-v="monyet">Monyet main gitar</button>
+        <button type="button" class="chip" data-v="bebek">Bebek berbaris di sawah</button>
+        <button type="button" class="chip" data-v="kerbau">Kerbau mandi lumpur</button>
+      </div>
+    </div>
+
+    <label id="labelGaya">5. Gaya gambar</label>
+    <div class="chips" id="gaya">
+      <button type="button" class="chip active" data-v="realistis">Realistis seperti asli</button>
+      <button type="button" class="chip" data-v="sinematik">Sinematik</button>
+      <button type="button" class="chip" data-v="animasi">Animasi 3D</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Prompt Bahasa Inggris (hasil biasanya lebih bagus)</label>
+    <div class="prompt-box" id="promptEn"></div>
+    <button class="salin" id="salinEn" type="button">📋 Salin prompt Inggris</button>
+
+    <label>Prompt Bahasa Indonesia</label>
+    <div class="prompt-box" id="promptId"></div>
+    <button class="salin kedua" id="salinId" type="button">📋 Salin prompt Indonesia</button>
+  </div>
+
+  <p class="catatan">Buka aplikasi Meta AI → Vibes → buat video baru → tempel prompt ini.<br>Video tegak 9:16, tanpa tulisan, tanpa tanda air.</p>
+</div>
+
+<script>
+  var pilihan = {
+    jenis: 'joget', siapa: 'pria', gerakan: 'tiktok', latar: 'sawah',
+    pemandangan: 'sawahPagi', adegan: 'kucing', gaya: 'realistis'
+  };
+
+  var siapaEn = {
+    pria: 'A young Indonesian man in a casual shirt',
+    wanita: 'A beautiful young Indonesian woman in an elegant dress',
+    nenek: 'A cheerful elderly Indonesian grandmother in a floral dress and headscarf',
+    anak: 'A happy Indonesian child in colorful clothes'
+  };
+  var siapaId = {
+    pria: 'Pria muda Indonesia berpakaian kasual',
+    wanita: 'Wanita muda Indonesia cantik bergaun anggun',
+    nenek: 'Nenek Indonesia ceria berdaster bunga dan berkerudung',
+    anak: 'Anak kecil Indonesia gembira berpakaian warna-warni'
+  };
+  var gerakanEn = {
+    tiktok: 'dancing a fun viral TikTok dance, energetic arm movements and hip sways, big smile at the camera',
+    dangdut: 'dancing dangdut style, swaying hips side to side with graceful hand movements, joyful expression',
+    melayu: 'dancing traditional Malay dance, elegant hand gestures and gentle steps, graceful smile'
+  };
+  var gerakanId = {
+    tiktok: 'menari joget TikTok viral yang seru, gerakan tangan dan pinggul energik, senyum lebar ke kamera',
+    dangdut: 'bergoyang dangdut, pinggul bergoyang ke kiri kanan dengan gerakan tangan anggun, ekspresi gembira',
+    melayu: 'menari tari Melayu tradisional, gerakan tangan anggun dan langkah lembut, senyum anggun'
+  };
+  var latarEn = {
+    sawah: 'on a path in the middle of a lush green rice field, bright sunny day, mountains in the distance',
+    gubuk: 'in front of a small wooden hut in the middle of a green forest, soft sunlight through the trees',
+    amazon: 'on the bank of the Amazon river, dense rainforest behind, golden afternoon light',
+    pasar: 'in a lively traditional Indonesian market, colorful stalls around',
+    panggung: 'on a concert stage with colorful lights and a cheering crowd'
+  };
+  var latarId = {
+    sawah: 'di jalan setapak tengah sawah hijau, hari cerah, gunung di kejauhan',
+    gubuk: 'di depan gubuk kayu kecil tengah hutan hijau, cahaya matahari lembut menembus pepohonan',
+    amazon: 'di tepi sungai Amazon, hutan hujan lebat di belakang, cahaya sore keemasan',
+    pasar: 'di pasar tradisional Indonesia yang ramai, kios warna-warni di sekeliling',
+    panggung: 'di panggung konser dengan lampu warna-warni dan penonton bersorak'
+  };
+  var alamEn = {
+    sawahPagi: 'A peaceful green rice field in the early morning, thin mist floating above the water, golden sunrise light, a small hut on the bund, birds flying in the distance, slow camera movement',
+    airTerjun: 'A majestic waterfall in a lush tropical forest, crystal clear water falling into a turquoise pool, sunlight rays through the trees, mist rising, slow camera movement',
+    sungaiHutan: 'A calm clear river flowing through a dense green rainforest, big trees and hanging vines, butterflies flying, soft morning light, slow camera movement',
+    matahari: 'A beautiful sunset on a sandy beach, orange and pink sky, gentle waves rolling in, palm trees swaying, a small fishing boat on the horizon, slow camera movement'
+  };
+  var alamId = {
+    sawahPagi: 'Sawah hijau yang tenang di pagi hari, kabut tipis melayang di atas air, cahaya matahari terbit keemasan, gubuk kecil di pematang, burung terbang di kejauhan, gerakan kamera pelan',
+    airTerjun: 'Air terjun megah di hutan tropis lebat, air jernih jatuh ke kolam biru kehijauan, sinar matahari menembus pepohonan, kabut air naik, gerakan kamera pelan',
+    sungaiHutan: 'Sungai jernih yang tenang mengalir di tengah hutan hujan hijau lebat, pohon besar dan akar gantung, kupu-kupu beterbangan, cahaya pagi lembut, gerakan kamera pelan',
+    matahari: 'Matahari terbenam indah di pantai berpasir, langit oranye dan merah muda, ombak lembut bergulung, pohon kelapa bergoyang, perahu nelayan kecil di cakrawala, gerakan kamera pelan'
+  };
+  var lucuEn = {
+    kucing: 'A cute orange cat standing on two legs, dancing a funny TikTok dance in a village yard, wearing tiny sunglasses, chickens watching around',
+    monyet: 'A funny monkey sitting on a tree branch playing a small guitar and singing, other monkeys clapping along in the jungle',
+    bebek: 'A line of cute ducks marching in a row across a green rice field, following their owner with a flag, funny and adorable',
+    kerbau: 'A happy buffalo soaking and rolling in mud in a rice field, splashing mud everywhere, egrets standing on its back'
+  };
+  var lucuId = {
+    kucing: 'Kucing oranye lucu berdiri dengan dua kaki, menari joget TikTok lucu di halaman kampung, memakai kacamata hitam kecil, ayam-ayam menonton di sekeliling',
+    monyet: 'Monyet lucu duduk di dahan pohon memainkan gitar kecil sambil bernyanyi, monyet lain bertepuk tangan di hutan',
+    bebek: 'Barisan bebek lucu berbaris rapi melintasi sawah hijau, mengikuti pemiliknya yang membawa bendera, lucu dan menggemaskan',
+    kerbau: 'Kerbau gembira berendam dan berguling di lumpur sawah, memercikkan lumpur ke mana-mana, burung bangau berdiri di punggungnya'
+  };
+  var gayaEn = {
+    realistis: 'Photorealistic, ultra detailed, natural colors.',
+    sinematik: 'Cinematic film look, dramatic lighting, shallow depth of field.',
+    animasi: 'Cute 3D animation style, Pixar-like, vibrant colors.'
+  };
+  var gayaId = {
+    realistis: 'Sangat realistis seperti asli, detail tajam, warna alami.',
+    sinematik: 'Tampilan film sinematik, pencahayaan dramatis.',
+    animasi: 'Gaya animasi 3D lucu, warna cerah.'
+  };
+
+  function buatPrompt() {
+    var en, id;
+    if (pilihan.jenis === 'joget') {
+      en = siapaEn[pilihan.siapa] + ' ' + gerakanEn[pilihan.gerakan] + ' ' + latarEn[pilihan.latar] + '.';
+      id = siapaId[pilihan.siapa] + ' ' + gerakanId[pilihan.gerakan] + ' ' + latarId[pilihan.latar] + '.';
+    } else if (pilihan.jenis === 'iklan') {
+      var produk = document.getElementById('produk').value.trim() || 'produk premium';
+      var unggul = document.getElementById('keunggulan').value.trim();
+      en = 'A beautiful Indonesian model presenting ' + produk + ', slowly turning to show every side, elegant pose, bright studio background, premium product advertisement' +
+        (unggul ? ', highlighting: ' + unggul : '') + '.';
+      id = 'Model Indonesia cantik memperlihatkan ' + produk + ', berputar pelan memperlihatkan semua sisi, pose anggun, latar studio terang, iklan produk premium' +
+        (unggul ? ', menonjolkan: ' + unggul : '') + '.';
+    } else if (pilihan.jenis === 'alam') {
+      en = alamEn[pilihan.pemandangan] + '.';
+      id = alamId[pilihan.pemandangan] + '.';
+    } else {
+      en = lucuEn[pilihan.adegan] + '.';
+      id = lucuId[pilihan.adegan] + '.';
+    }
+    en += ' ' + gayaEn[pilihan.gaya] + ' Vertical 9:16 video, smooth natural motion, full frame, no text, no watermark.';
+    id += ' ' + gayaId[pilihan.gaya] + ' Video tegak 9:16, gerakan halus dan alami, tampilan penuh, tanpa tulisan, tanpa tanda air.';
+    document.getElementById('promptEn').textContent = en;
+    document.getElementById('promptId').textContent = id;
+  }
+
+  function pasangChips(idGrup, kunci) {
+    document.getElementById(idGrup).addEventListener('click', function (e) {
+      if (!e.target.classList.contains('chip')) return;
+      pilihan[kunci] = e.target.dataset.v;
+      var chips = this.querySelectorAll('.chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      e.target.classList.add('active');
+      if (kunci === 'jenis') {
+        var j = pilihan.jenis;
+        document.getElementById('bagianJoget').classList.toggle('sembunyi', j !== 'joget');
+        document.getElementById('bagianIklan').classList.toggle('sembunyi', j !== 'iklan');
+        document.getElementById('bagianAlam').classList.toggle('sembunyi', j !== 'alam');
+        document.getElementById('bagianLucu').classList.toggle('sembunyi', j !== 'lucu');
+        document.getElementById('labelGaya').textContent =
+          j === 'joget' ? '5. Gaya gambar' : '3. Gaya gambar';
+      }
+      buatPrompt();
+    });
+  }
+
+  pasangChips('jenis', 'jenis');
+  pasangChips('siapa', 'siapa');
+  pasangChips('gerakan', 'gerakan');
+  pasangChips('latar', 'latar');
+  pasangChips('pemandangan', 'pemandangan');
+  pasangChips('adegan', 'adegan');
+  pasangChips('gaya', 'gaya');
+
+  document.getElementById('produk').addEventListener('input', buatPrompt);
+  document.getElementById('keunggulan').addEventListener('input', buatPrompt);
+
+  function salin(idTeks, tombol) {
+    var teks = document.getElementById(idTeks).textContent;
+    var asli = tombol.textContent;
+    function selesai() {
+      tombol.textContent = '✅ Tersalin!';
+      setTimeout(function () { tombol.textContent = asli; }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(teks).then(selesai, selesai);
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = teks;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+      selesai();
+    }
+  }
+
+  document.getElementById('salinEn').addEventListener('click', function () { salin('promptEn', this); });
+  document.getElementById('salinId').addEventListener('click', function () { salin('promptId', this); });
+
+  buatPrompt();
+</script>
+</body>
+</html>
