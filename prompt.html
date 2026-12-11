@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pembuat Prompt Video</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(160deg, #eff6ff, #fae8ff);
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+    color: #1f2937;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 26px; text-align: center; margin: 10px 0 4px; }
+  .sub { text-align: center; color: #6b7280; font-size: 14px; margin-bottom: 20px; }
+  .card {
+    background: #fff; border-radius: 16px; padding: 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.08); margin-bottom: 16px;
+  }
+  label { display: block; font-weight: 600; font-size: 15px; margin: 16px 0 8px; }
+  label:first-child { margin-top: 0; }
+  input, textarea {
+    width: 100%; font-size: 17px; padding: 11px 13px;
+    border: 2px solid #e5e7eb; border-radius: 12px; outline: none;
+    font-family: inherit;
+  }
+  input:focus, textarea:focus { border-color: #8b5cf6; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    border: 2px solid #ddd6fe; background: #f5f3ff; color: #5b21b6;
+    font-size: 15px; font-weight: 600; padding: 8px 14px;
+    border-radius: 999px; cursor: pointer;
+  }
+  .chip.active { background: #8b5cf6; border-color: #8b5cf6; color: #fff; }
+  .sembunyi { display: none; }
+  .prompt-box {
+    background: #1f2937; color: #f3f4f6; border-radius: 12px;
+    padding: 14px; font-size: 15px; line-height: 1.55;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  button.salin {
+    width: 100%; font-size: 17px; font-weight: 700; padding: 14px;
+    border: none; border-radius: 12px; background: #8b5cf6; color: #fff;
+    cursor: pointer; margin-top: 10px;
+  }
+  button.salin:active { background: #7c3aed; }
+  button.salin.kedua { background: #374151; }
+  .catatan { text-align: center; color: #9ca3af; font-size: 13px; margin-top: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎬 Pembuat Prompt Video</h1>
+  <p class="sub">Pilih gaya, salin prompt, tempel ke Flow / Hailuo / CapCut</p>
+
+  <div class="card">
+    <label>1. Jenis video</label>
+    <div class="chips" id="jenis">
+      <button type="button" class="chip active" data-v="joget">🕺 Joget dari foto</button>
+      <button type="button" class="chip" data-v="iklan">🛍️ Iklan produk</button>
+    </div>
+
+    <div id="bagianJoget">
+      <label>2. Gerakan</label>
+      <div class="chips" id="gerakan">
+        <button type="button" class="chip active" data-v="tiktok">Joget TikTok</button>
+        <button type="button" class="chip" data-v="dangdut">Goyang dangdut</button>
+        <button type="button" class="chip" data-v="lari">Berlari</button>
+        <button type="button" class="chip" data-v="jalan">Jalan santai</button>
+      </div>
+
+      <label>3. Latar tempat</label>
+      <div class="chips" id="latar">
+        <button type="button" class="chip active" data-v="tetap">Tetap latar foto</button>
+        <button type="button" class="chip" data-v="sawah">Sawah hijau</button>
+        <button type="button" class="chip" data-v="gubuk">Gubuk tengah hutan</button>
+        <button type="button" class="chip" data-v="amazon">Sungai Amazon</button>
+        <button type="button" class="chip" data-v="pantai">Pantai</button>
+      </div>
+    </div>
+
+    <div id="bagianIklan" class="sembunyi">
+      <label>2. Nama produk</label>
+      <input id="produk" type="text" placeholder="Contoh: gamis syari premium">
+      <label>3. Keunggulan produk</label>
+      <textarea id="keunggulan" rows="2" placeholder="Contoh: bahan adem, jahitan rapi, bonus hijab"></textarea>
+      <label>4. Gaya iklan</label>
+      <div class="chips" id="gayaIklan">
+        <button type="button" class="chip active" data-v="model">Model putar pelan</button>
+        <button type="button" class="chip" data-v="pegang">Pegang produk</button>
+        <button type="button" class="chip" data-v="zoom">Zoom dekat produk</button>
+      </div>
+    </div>
+
+    <label id="labelDurasi">4. Durasi</label>
+    <div class="chips" id="durasi">
+      <button type="button" class="chip active" data-v="6">6 detik</button>
+      <button type="button" class="chip" data-v="8">8 detik</button>
+      <button type="button" class="chip" data-v="10">10 detik</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Prompt Bahasa Inggris (untuk Flow / Hailuo)</label>
+    <div class="prompt-box" id="promptEn"></div>
+    <button class="salin" id="salinEn" type="button">📋 Salin prompt Inggris</button>
+
+    <label>Prompt Bahasa Indonesia (untuk CapCut)</label>
+    <div class="prompt-box" id="promptId"></div>
+    <button class="salin kedua" id="salinId" type="button">📋 Salin prompt Indonesia</button>
+  </div>
+
+  <p class="catatan">Unggah foto Bos dulu di Flow / Hailuo / CapCut, lalu tempel prompt ini.<br>Rasio video selalu tegak 9:16, wajah dan pakaian tetap sama seperti foto.</p>
+</div>
+
+<script>
+  var pilihan = { jenis: 'joget', gerakan: 'tiktok', latar: 'tetap', gayaIklan: 'model', durasi: '6' };
+
+  var gerakanEn = {
+    tiktok: 'dancing a fun TikTok dance, energetic arm movements and hip sways, smiling at the camera',
+    dangdut: 'dancing dangdut style, swaying hips side to side with graceful hand movements, cheerful expression',
+    lari: 'running happily toward the camera, natural running motion, hair and clothes moving with the wind',
+    jalan: 'walking casually and confidently toward the camera, relaxed smile, natural arm swing'
+  };
+  var gerakanId = {
+    tiktok: 'menari joget TikTok yang seru, gerakan tangan dan pinggul energik, tersenyum ke kamera',
+    dangdut: 'bergoyang dangdut, pinggul bergoyang ke kiri kanan dengan gerakan tangan anggun, ekspresi ceria',
+    lari: 'berlari gembira ke arah kamera, gerakan lari alami, rambut dan pakaian tertiup angin',
+    jalan: 'berjalan santai dan percaya diri ke arah kamera, senyum rileks, ayunan tangan alami'
+  };
+  var latarEn = {
+    tetap: 'in the same place as the photo',
+    sawah: 'on a path in the middle of a lush green rice field, bright daylight',
+    gubuk: 'in front of a small wooden hut in the middle of a green forest',
+    amazon: 'on the bank of the Amazon river, dense rainforest behind',
+    pantai: 'on a beautiful sandy beach, blue sea and sky behind'
+  };
+  var latarId = {
+    tetap: 'di tempat yang sama seperti foto',
+    sawah: 'di jalan setapak tengah sawah hijau, siang hari cerah',
+    gubuk: 'di depan gubuk kayu kecil tengah hutan hijau',
+    amazon: 'di tepi sungai Amazon, hutan hujan lebat di belakang',
+    pantai: 'di pantai pasir yang indah, laut dan langit biru di belakang'
+  };
+  var gayaEn = {
+    model: 'a beautiful model wearing the product, slowly turning around to show every side, elegant pose, premium UGC advertising style',
+    pegang: 'a beautiful model holding the product with both hands, showing it proudly to the camera, smiling, premium UGC advertising style',
+    zoom: 'slow cinematic zoom-in on the product, showing its details clearly, premium product advertising style'
+  };
+  var gayaId = {
+    model: 'model cantik memakai produknya, berputar pelan memperlihatkan semua sisi, pose anggun, gaya iklan UGC premium',
+    pegang: 'model cantik memegang produk dengan dua tangan, memperlihatkannya dengan bangga ke kamera, tersenyum, gaya iklan UGC premium',
+    zoom: 'zoom masuk perlahan sinematik ke produk, memperlihatkan detailnya dengan jelas, gaya iklan produk premium'
+  };
+
+  function buatPrompt() {
+    var d = pilihan.durasi;
+    var en, id;
+    if (pilihan.jenis === 'joget') {
+      en = 'Animate this photo into a vertical 9:16 video, ' + d + ' seconds. The person is ' +
+        gerakanEn[pilihan.gerakan] + ' ' + latarEn[pilihan.latar] +
+        '. Keep the same face, same outfit and same body proportions as the photo. Full body visible, full frame, no blur bars. Smooth natural motion, bright clear lighting. No text, no watermark, no distortion.';
+      id = 'Ubah foto ini jadi video tegak 9:16, ' + d + ' detik. Orangnya ' +
+        gerakanId[pilihan.gerakan] + ' ' + latarId[pilihan.latar] +
+        '. Wajah, pakaian, dan bentuk badan tetap sama seperti foto. Badan terlihat penuh, tampilan penuh, tanpa bagian buram. Gerakan halus dan alami, cahaya terang dan jernih. Tanpa tulisan, tanpa tanda air, tanpa distorsi.';
+    } else {
+      var produk = document.getElementById('produk').value.trim() || 'produk ini';
+      var unggul = document.getElementById('keunggulan').value.trim();
+      en = 'Create a vertical 9:16 product advertisement video, ' + d + ' seconds, from this product photo (' + produk + '). ' +
+        gayaEn[pilihan.gayaIklan] +
+        (unggul ? '. Highlight: ' + unggul : '') +
+        '. Keep the product shape, color and brand exactly the same as the photo. Full frame, no blur bars, bright studio lighting. No text, no watermark, no distortion.';
+      id = 'Buat video iklan produk tegak 9:16, ' + d + ' detik, dari foto produk ini (' + produk + '). ' +
+        gayaId[pilihan.gayaIklan] +
+        (unggul ? '. Tonjolkan: ' + unggul : '') +
+        '. Bentuk, warna, dan merek produk tetap persis sama seperti foto. Tampilan penuh, tanpa bagian buram, cahaya studio terang. Tanpa tulisan, tanpa tanda air, tanpa distorsi.';
+    }
+    document.getElementById('promptEn').textContent = en;
+    document.getElementById('promptId').textContent = id;
+  }
+
+  function pasangChips(idGrup, kunci) {
+    document.getElementById(idGrup).addEventListener('click', function (e) {
+      if (!e.target.classList.contains('chip')) return;
+      pilihan[kunci] = e.target.dataset.v;
+      var chips = this.querySelectorAll('.chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      e.target.classList.add('active');
+      if (kunci === 'jenis') {
+        var joget = pilihan.jenis === 'joget';
+        document.getElementById('bagianJoget').classList.toggle('sembunyi', !joget);
+        document.getElementById('bagianIklan').classList.toggle('sembunyi', joget);
+        document.getElementById('labelDurasi').textContent = joget ? '4. Durasi' : '5. Durasi';
+      }
+      buatPrompt();
+    });
+  }
+
+  pasangChips('jenis', 'jenis');
+  pasangChips('gerakan', 'gerakan');
+  pasangChips('latar', 'latar');
+  pasangChips('gayaIklan', 'gayaIklan');
+  pasangChips('durasi', 'durasi');
+
+  document.getElementById('produk').addEventListener('input', buatPrompt);
+  document.getElementById('keunggulan').addEventListener('input', buatPrompt);
+
+  function salin(idTeks, tombol) {
+    var teks = document.getElementById(idTeks).textContent;
+    var asli = tombol.textContent;
+    function selesai() {
+      tombol.textContent = '✅ Tersalin!';
+      setTimeout(function () { tombol.textContent = asli; }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(teks).then(selesai, selesai);
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = teks;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+      selesai();
+    }
+  }
+
+  document.getElementById('salinEn').addEventListener('click', function () { salin('promptEn', this); });
+  document.getElementById('salinId').addEventListener('click', function () { salin('promptId', this); });
+
+  buatPrompt();
+</script>
+</body>
+</html>
